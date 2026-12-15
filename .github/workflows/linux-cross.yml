@@ -1,0 +1,20 @@
+# Fork only: the documented Docker cross build of the aarch64 Linux host on an x86_64 runner (linux/README.md, "Build")
+name: linux-cross
+on:
+  push:
+    branches: ['ci-linux-cross-*']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: uname -m && docker --version
+      - run: linux/build.sh 010093801237C000
+      - run: linux/build.sh 0400486024DEC000
+      - run: file linux/build/*/nxhost_* && sha256sum linux/build/*/nxhost_* && ls linux/build/0400486024DEC000/gen/0400486024DEC000/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nxhost-aarch64
+          path: linux/build/*/nxhost_*
